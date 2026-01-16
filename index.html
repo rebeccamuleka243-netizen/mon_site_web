@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Générateur de Carte Étudiant Pro</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #1a5f7a;
+            --accent-color: #ffd700;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #eef2f3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .main-container {
+            display: flex;
+            gap: 50px;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        /* Formulaire */
+        .form-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 320px;
+        }
+
+        input {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        input:focus { border-color: var(--primary-color); }
+
+        button {
+            padding: 12px;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-update { background: var(--primary-color); color: white; }
+        .btn-download { background: #27ae60; color: white; margin-top: 10px; }
+        button:hover { opacity: 0.9; transform: translateY(-2px); }
+
+        /* Design de la Carte */
+        .card {
+            width: 450px;
+            height: 280px;
+            background: white;
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #ccc;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        .card-header {
+            background: var(--primary-color);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 4px solid var(--accent-color);
+        }
+
+        .card-header h2 { margin: 0; font-size: 18px; letter-spacing: 1px; }
+        .card-header p { margin: 5px 0 0; font-size: 12px; opacity: 0.9; }
+
+        .card-body {
+            display: flex;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        .photo-area {
+            width: 110px;
+            height: 130px;
+            border: 3px solid var(--primary-color);
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .photo-area img { width: 100%; height: 100%; object-fit: cover; }
+
+        .info-area {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .info-item { font-size: 13px; color: #555; }
+        .info-item strong { color: #222; display: block; font-size: 11px; text-transform: uppercase; }
+        .info-val { font-size: 15px; font-weight: bold; color: var(--primary-color); }
+
+        .qr-area {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+        }
+
+        .card-footer {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: #f9f9f9;
+            font-size: 10px;
+            text-align: center;
+            padding: 5px 0;
+            color: #888;
+            border-top: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Système d'Émission de Cartes</h1>
+
+    <div class="main-container">
+        <div class="form-section">
+            <h3>Informations Étudiant</h3>
+            <input type="text" id="nameIn" placeholder="Nom et Prénom" oninput="updatePreview()">
+            <input type="text" id="idIn" placeholder="Numéro Matricule" oninput="updatePreview()">
+            <input type="text" id="majorIn" placeholder="Faculté / Filière" oninput="updatePreview()">
+            <label style="font-size: 12px;">Photo de l'étudiant :</label>
+            <input type="file" id="photoIn" accept="image/*" onchange="updatePreview()">
+            
+            <button class="btn-download" onclick="downloadCard()">Télécharger la Carte (JPG)</button>
+        </div>
+
+        <div id="captureArea">
+            <div class="card" id="studentCard">
+                <div class="card-header">
+                    <h2>UNIVERSITÉ FOR PEACE</h2>
+                    <p>CARTE D'ÉTUDIANT OFFICIELLE</p>
+                </div>
+                
+                <div class="card-body">
+                    <div class="photo-area">
+                        <img id="cardPhoto" src="https://via.placeholder.com/110x130?text=PHOTO" alt="Photo">
+                    </div>
+                    
+                    <div class="info-area">
+                        <div class="info-item">
+                            <strong>Nom Complet</strong>
+                            <span class="info-val" id="cardName">---</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Matricule</strong>
+                            <span class="info-val" id="cardId">---</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Filière</strong>
+                            <span class="info-val" id="cardMajor">---</span>
+                        </div>
+                    </div>
+
+                    <div class="qr-area" id="qrcode"></div>
+                </div>
+
+                <div class="card-footer">
+                    Document strictement personnel - Année Académique 2025-2026
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialisation du QR Code
+        const qrcodeContainer = document.getElementById("qrcode");
+        const qr = new QRCode(qrcodeContainer, {
+            width: 70,
+            height: 70,
+            colorDark: "#1a5f7a",
+            colorLight: "#ffffff"
+        });
+
+        // Fonction de mise à jour en temps réel
+        function updatePreview() {
+            const name = document.getElementById('nameIn').value || "---";
+            const id = document.getElementById('idIn').value || "---";
+            const major = document.getElementById('majorIn').value || "---";
+            
+            document.getElementById('cardName').innerText = name.toUpperCase();
+            document.getElementById('cardId').innerText = id;
+            document.getElementById('cardMajor').innerText = major;
+
+            // Mise à jour Photo
+            const photoIn = document.getElementById('photoIn');
+            if (photoIn.files && photoIn.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    document.getElementById('cardPhoto').src = e.target.result;
+                };
+                reader.readAsDataURL(photoIn.files[0]);
+            }
+
+            // Mise à jour QR Code (Matricule + Nom)
+            if(id !== "---" || name !== "---") {
+                qr.makeCode(`VERIF-ID: ${id} | NOM: ${name}`);
+            }
+        }
+
+        // Fonction de téléchargement
+        function downloadCard() {
+            const container = document.getElementById('captureArea');
+            html2canvas(container, { scale: 2 }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `carte_${document.getElementById('idIn').value || 'etudiant'}.jpg`;
+                link.href = canvas.toDataURL('image/jpeg', 0.9);
+                link.click();
+            });
+        }
+
+        // Générer un code vide au départ
+        qr.makeCode("Initialisation");
+    </script>
+</body>
+</html>

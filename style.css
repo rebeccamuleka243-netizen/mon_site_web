@@ -1,0 +1,22 @@
+body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; display: flex; justify-content: center; padding: 20px; }
+.container { width: 900px; text-align: center; }
+.main-content { display: flex; gap: 40px; justify-content: center; align-items: flex-start; margin-top: 30px; }
+
+form { display: flex; flex-direction: column; gap: 10px; width: 300px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+input { padding: 10px; border: 1px solid #ddd; border-radius: 4px; }
+button { padding: 10px; background: #2c3e50; color: white; border: none; cursor: pointer; border-radius: 4px; }
+
+/* Styles de la Carte */
+.card {
+    width: 400px; height: 250px;
+    background: linear-gradient(135deg, #ffffff 0%, #e1e8ed 100%);
+    border-radius: 12px; border: 2px solid #2c3e50;
+    position: relative; overflow: hidden; text-align: left;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+}
+.card-header { background: #2c3e50; color: white; padding: 10px; text-align: center; }
+.card-header h3 { margin: 0; font-size: 16px; }
+.card-body { display: flex; padding: 15px; gap: 20px; }
+.photo-zone img { width: 100px; height: 120px; border: 2px solid #2c3e50; object-fit: cover; }
+.info-zone p { margin: 8px 0; font-size: 14px; color: #333; }
+.card-footer { position: absolute; bottom: 0; width: 100%; background: #eee; font-size: 10px; text-align: center; padding: 5px 0; }
